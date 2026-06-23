@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N4 日語練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple-dark: #3C3489;
+    --purple: #534AB7;
+    --purple-mid: #7F77DD;
+    --purple-light: #EEEDFE;
+    --teal-dark: #085041;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --green-dark: #27500A;
+    --green-light: #EAF3DE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --text: #1a1a2e;
+    --text-muted: #5f5e7a;
+    --text-hint: #9997b5;
+    --bg: #f5f4ff;
+    --bg-card: #ffffff;
+    --border: rgba(83, 74, 183, 0.15);
+    --border-strong: rgba(83, 74, 183, 0.3);
+    --shadow: 0 2px 20px rgba(83, 74, 183, 0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--purple-dark);
+    letter-spacing: -0.01em;
+  }
+
+  .logo-jp {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 20px;
+    color: var(--purple);
+  }
+
+  .streak {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--amber);
+    font-weight: 500;
+    background: var(--amber-light);
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+
+  /* Main layout */
+  main {
+    flex: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 2rem 1rem;
+  }
+
+  /* Mode tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-family: inherit;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .tab.active {
+    background: var(--purple-light);
+    color: var(--purple-dark);
+  }
+
+  /* Score bar */
+  .score-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .score-chip {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .score-label {
+    font-size: 11px;
+    color: var(--text-hint);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .score-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .score-value.green { color: #3B6D11; }
+  .score-value.purple { color: var(--purple); }
+
+  /* Progress bar */
+  .progress-wrap {
+    margin-bottom: 1.5rem;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-hint);
+    margin-bottom: 6px;
+  }
+
+  .progress-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple-mid), var(--purple));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1rem;
+  }
+
+  .q-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 1.25rem;
+  }
+
+  .q-badge.vocab { background: var(--purple-light); color: var(--purple-dark); }
+  .q-badge.grammar { background: var(--teal-light); color: var(--teal-dark); }
+
+  .q-label {
+    font-size: 13px;
+    color: var(--text-hint);
+    margin-bottom: 10px;
+  }
+
+  .jp-word {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+
+  .kana {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 16px;
+    color: var(--purple-mid);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .word-type {
+    font-size: 12px;
+    color: var(--text-hint);
+    background: var(--bg);
+    padding: 2px 8px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  .grammar-sentence {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.8;
+    margin-bottom: 8px;
+  }
+
+  .blank-slot {
+    display: inline-block;
+    min-width: 56px;
+    border-bottom: 3px solid var(--purple);
+    text-align: center;
+    padding: 0 4px;
+    margin: 0 2px;
+    color: var(--purple);
+    font-weight: 700;
+    transition: color 0.2s;
+  }
+
+  .meaning-text {
+    font-size: 13px;
+    color: var(--text-hint);
+    margin-top: 8px;
+  }
+
+  /* Choices */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 1.5rem;
+  }
+
+  .choice-btn {
+    padding: 14px 16px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+    text-align: left;
+    font-family: inherit;
+    transition: all 0.15s;
+    font-family: 'Noto Sans JP', 'Noto Sans TC', sans-serif;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--purple);
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    transform: translateY(-1px);
+  }
+
+  .choice-btn.correct {
+    background: var(--green-light);
+    border-color: #3B6D11;
+    color: var(--green-dark);
+  }
+
+  .choice-btn.wrong {
+    background: var(--red-light);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .choice-btn:disabled { cursor: default; transform: none; }
+
+  /* Result banner */
+  .result-banner {
+    display: none;
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-top: 1rem;
+    font-size: 14px;
+    font-weight: 500;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-banner.show { display: flex; }
+  .result-banner.correct { background: var(--green-light); color: var(--green-dark); }
+  .result-banner.wrong { background: var(--red-light); color: var(--red); }
+
+  .result-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  /* Explanation */
+  .explanation {
+    display: none;
+    background: var(--purple-light);
+    border-left: 3px solid var(--purple);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--purple-dark);
+    line-height: 1.7;
+  }
+
+  .explanation.show { display: block; }
+
+  /* Next button */
+  .next-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, transform 0.1s;
+    display: none;
+    margin-top: 1rem;
+    letter-spacing: 0.02em;
+  }
+
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: var(--purple-dark); }
+  .next-btn:active { transform: scale(0.99); }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 12px;
+    color: var(--text-hint);
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    header { padding: 0 1rem; }
+    .jp-word { font-size: 36px; }
+    .grammar-sentence { font-size: 18px; }
+    .choices { grid-template-columns: 1fr; }
+    .q-card { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-jp">日</span>
+    N4 練習場
+  </div>
+  <div class="streak" id="streak-display">🔥 連續 0 天</div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('vocab')" id="tab-vocab">
+      📖 單字
+    </button>
+    <button class="tab" onclick="setMode('grammar')" id="tab-grammar">
+      ✏️ 文法
+    </button>
+  </div>
+
+  <div class="score-bar">
+    <div class="score-chip">
+      <div class="score-label">答題數</div>
+      <div class="score-value purple" id="total">0</div>
+    </div>
+    <div class="score-chip">
+      <div class="score-label">正確</div>
+      <div class="score-value green" id="correct-count">0</div>
+    </div>
+    <div class="score-chip">
+      <div class="score-label">正確率</div>
+      <div class="score-value" id="accuracy">—</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="progress-label">第 1 題</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div id="game-area"></div>
+</main>
+
+<footer>JLPT N4 每日練習 · 每天10題，穩紮穩打</footer>
+
+<script>
+const vocabQuestions = [
+  { jp:"電話", kana:"でんわ", type:"名詞", choices:["電話","電視","電車","電燈"], answer:0, explanation:"でんわ(denwa)= 電話。漢字：電話。例：でんわをかける = 打電話" },
+  { jp:"大切", kana:"たいせつ", type:"な形容詞", choices:["很大","重要的","切開","安全的"], answer:1, explanation:"たいせつ(taisetsu)= 重要的、珍貴的。漢字：大切。例：たいせつなひと = 重要的人" },
+  { jp:"急ぐ", kana:"いそぐ", type:"動詞", choices:["等待","搬運","趕快","停止"], answer:2, explanation:"いそぐ(isogu)= 趕快、急忙。漢字：急ぐ。例：いそいで！= 快點！" },
+  { jp:"難しい", kana:"むずかしい", type:"い形容詞", choices:["簡單的","有趣的","困難的","無聊的"], answer:2, explanation:"むずかしい(muzukashii)= 困難的。漢字：難しい。反義詞：やさしい(簡單的)" },
+  { jp:"忘れる", kana:"わすれる", type:"動詞", choices:["記得","忘記","學習","告訴"], answer:1, explanation:"わすれる(wasureru)= 忘記。漢字：忘れる。例：なまえをわすれた = 忘了名字" },
+  { jp:"体", kana:"からだ", type:"名詞", choices:["顏面","身體","手腳","頭部"], answer:1, explanation:"からだ(karada)= 身體。漢字：体。例：からだにきをつけて = 請保重身體" },
+  { jp:"決める", kana:"きめる", type:"動詞", choices:["問問題","決定","改變","忘記"], answer:1, explanation:"きめる(kimeru)= 決定。漢字：決める。例：ひにちをきめる = 決定日期" },
+  { jp:"親切", kana:"しんせつ", type:"な形容詞", choices:["親戚","親切的","切斷","親近"], answer:1, explanation:"しんせつ(shinsetsu)= 親切的。漢字：親切。例：しんせつなひと = 親切的人" },
+  { jp:"景色", kana:"けしき", type:"名詞", choices:["顏色","照片","風景","地圖"], answer:2, explanation:"けしき(keshiki)= 風景。漢字：景色。例：きれいなけしき = 美麗的風景" },
+  { jp:"集める", kana:"あつめる", type:"動詞", choices:["散開","收集","打掃","分配"], answer:1, explanation:"あつめる(atsumeru)= 收集。漢字：集める。例：きってをあつめる = 集郵" },
+  { jp:"返す", kana:"かえす", type:"動詞", choices:["回家","歸還","回來","旋轉"], answer:1, explanation:"かえす(kaesu)= 歸還。漢字：返す。例：ほんをかえす = 還書" },
+  { jp:"以上", kana:"いじょう", type:"名詞", choices:["以下","以上/超過","中間","以前"], answer:1, explanation:"いじょう(ijou)= 以上。漢字：以上。例：18さいいじょう = 18歲以上" },
+  { jp:"丁寧", kana:"ていねい", type:"な形容詞", choices:["粗魯的","迅速的","仔細/有禮的","簡單的"], answer:2, explanation:"ていねい(teinei)= 仔細的、有禮貌的。漢字：丁寧。例：ていねいにせつめいする = 仔細地說明" },
+  { jp:"予約", kana:"よやく", type:"名詞", choices:["預約","取消","到達","準備"], answer:0, explanation:"よやく(yoyaku)= 預約。漢字：予約。例：レストランをよやくする = 預約餐廳" },
+  { jp:"残念", kana:"ざんねん", type:"な形容詞", choices:["開心的","可惜的","驚訝的","有趣的"], answer:1, explanation:"ざんねん(zannen)= 可惜、遺憾。漢字：残念。例：ざんねんですね = 真可惜呢" },
+  { jp:"確認", kana:"かくにん", type:"名詞", choices:["計畫","確認","取消","說明"], answer:1, explanation:"かくにん(kakunin)= 確認。漢字：確認。例：スケジュールをかくにんする = 確認行程" },
+];
+
+const grammarQuestions = [
+  { sentence:"やまださん___がくせいです。", blank:"は", choices:["が","は","を","に"], answer:1, meaning:"山田同學是學生。", explanation:"「は」是話題助詞，用來標記句子主題。やまださんは = 說到山田同學…" },
+  { sentence:"まいにちがっこう___いきます。", blank:"に", choices:["で","に","を","へ"], answer:1, meaning:"每天去學校。", explanation:"「に」表示移動的目的地，搭配いく、くる等移動動詞使用。" },
+  { sentence:"このケーキはとてもあま___おいしいです。", blank:"くて", choices:["で","くて","して","って"], answer:1, meaning:"這個蛋糕很甜又好吃。", explanation:"い形容詞連接時用「くて」。あまい → あまくて。例：たかい → たかくて" },
+  { sentence:"もっとゆっくりはなして___。", blank:"ください", choices:["みます","あります","います","ください"], answer:3, meaning:"請說慢一點。", explanation:"「〜てください」是禮貌的請求表現，請求對方做某件事。" },
+  { sentence:"あした、あめがふる___おもいます。", blank:"と", choices:["が","は","と","を"], answer:2, meaning:"我覺得明天會下雨。", explanation:"「〜とおもいます」表示想法或推測，前接普通形。" },
+  { sentence:"3じかんもまった___、きませんでした。", blank:"のに", choices:["から","ので","のに","けど"], answer:2, meaning:"明明等了三個小時，卻沒來。", explanation:"「〜のに」表示逆接，帶有「明明…卻…」的失望語氣。" },
+  { sentence:"おなかがいたい___、びょういんへいきました。", blank:"ので", choices:["のに","ので","から","が"], answer:1, meaning:"因為肚子痛，所以去了醫院。", explanation:"「〜ので」表示客觀原因，語氣比「から」更禮貌、正式。" },
+  { sentence:"このほんをよんだ___がありますか？", blank:"こと", choices:["の","もの","こと","ところ"], answer:2, meaning:"你曾經讀過這本書嗎？", explanation:"「〜たことがある」表示曾經有過某種經驗。" },
+  { sentence:"つかれている___、もうすこしがんばります。", blank:"けど", choices:["のに","けど","ので","から"], answer:1, meaning:"雖然累了，但再加油一下。", explanation:"「〜けど/けれど」表示逆接，語氣比「のに」中性，不帶強烈情緒。" },
+  { sentence:"しゅくだいがおわった___、あそびにいっていい？", blank:"ら", choices:["から","ら","て","ので"], answer:1, meaning:"如果作業做完了，可以去玩嗎？", explanation:"「〜たら」是條件形，表示「如果做了…的話」，可接假設或時間順序。" },
+  { sentence:"にほんごをべんきょう___います。", blank:"して", choices:["して","だって","から","ながら"], answer:0, meaning:"正在學習日語。", explanation:"「〜ています」表示進行中的動作，動詞て形 + います。べんきょうする → べんきょうして" },
+  { sentence:"このえいがはとてもおもしろい___ききました。", blank:"と", choices:["を","で","と","が"], answer:2, meaning:"我聽說這部電影非常有趣。", explanation:"「〜ときました」= 聽說…。と用來引用傳聞內容。" },
+];
+
+let mode = 'vocab';
+let vList = [], gList = [];
+let vPtr = 0, gPtr = 0;
+let total = 0, correct = 0;
+let answered = false;
+let streak = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function init() {
+  vList = shuffle(vocabQuestions.map((_,i)=>i));
+  gList = shuffle(grammarQuestions.map((_,i)=>i));
+  const saved = localStorage.getItem('n4_streak');
+  if (saved) {
+    const { count, date } = JSON.parse(saved);
+    const today = new Date().toDateString();
+    streak = (date === today) ? count : (date === new Date(Date.now()-86400000).toDateString() ? count : 0);
+  }
+  document.getElementById('streak-display').textContent = '🔥 連續 ' + streak + ' 天';
+  render();
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('tab-vocab').classList.toggle('active', m==='vocab');
+  document.getElementById('tab-grammar').classList.toggle('active', m==='grammar');
+  answered = false;
+  render();
+}
+
+function getQ() {
+  if (mode === 'vocab') return vocabQuestions[vList[vPtr % vList.length]];
+  return grammarQuestions[gList[gPtr % gList.length]];
+}
+
+function updateScore() {
+  document.getElementById('total').textContent = total;
+  document.getElementById('correct-count').textContent = correct;
+  document.getElementById('accuracy').textContent = total > 0 ? Math.round(correct/total*100) + '%' : '—';
+  const pct = total > 0 ? Math.round(correct/total*100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = '第 ' + (total+1) + ' 題';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function render() {
+  const q = getQ();
+  const area = document.getElementById('game-area');
+
+  if (mode === 'vocab') {
+    area.innerHTML = `
+      <div class="q-card">
+        <div class="q-badge vocab">📖 單字 N4</div>
+        <div class="q-label">這個單字的意思是？</div>
+        <div class="jp-word">${q.kana}</div>
+        <span class="word-type">${q.type}</span>
+        <div class="kanji-reveal" id="kanji-reveal" style="display:none; font-size:14px; color:var(--text-hint); margin-top:6px;">漢字：${q.jp}</div>
+        <div class="choices" id="choices"></div>
+        <div class="result-banner" id="banner"></div>
+        <div class="explanation" id="expl">💡 ${q.explanation}</div>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="next()">次の問題 →</button>
+    `;
+  } else {
+    const parts = q.sentence.split('___');
+    area.innerHTML = `
+      <div class="q-card">
+        <div class="q-badge grammar">✏️ 文法 N4</div>
+        <div class="q-label">選出正確的詞填入空格</div>
+        <div class="grammar-sentence">${parts[0]}<span class="blank-slot" id="blank">　　　</span>${parts[1]}</div>
+        <div class="meaning-text">意思：${q.meaning}</div>
+        <div class="choices" id="choices"></div>
+        <div class="result-banner" id="banner"></div>
+        <div class="explanation" id="expl">💡 ${q.explanation}</div>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="next()">次の問題 →</button>
+    `;
+  }
+
+  const container = document.getElementById('choices');
+  getQ().choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c;
+    btn.onclick = () => answer(i);
+    container.appendChild(btn);
+  });
+
+  answered = false;
+  updateScore();
+}
+
+function answer(selected) {
+  if (answered) return;
+  answered = true;
+  const q = getQ();
+  const isCorrect = selected === q.answer;
+  total++;
+  if (isCorrect) correct++;
+  updateScore();
+
+  document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.answer) btn.classList.add('correct');
+    else if (i === selected) btn.classList.add('wrong');
+  });
+
+  if (mode === 'grammar') {
+    const blankEl = document.getElementById('blank');
+    if (blankEl) {
+      blankEl.textContent = q.blank;
+      blankEl.style.color = isCorrect ? '#3B6D11' : '#A32D2D';
+      blankEl.style.borderBottomColor = isCorrect ? '#3B6D11' : '#A32D2D';
+    }
+  }
+
+  const banner = document.getElementById('banner');
+  banner.className = 'result-banner show ' + (isCorrect ? 'correct' : 'wrong');
+  banner.innerHTML = `<span class="result-icon">${isCorrect ? '✓' : '✗'}</span>
+    <span>${isCorrect ? '正確！答得很好 👍' : '答錯了，正確答案是「' + q.choices[q.answer] + '」'}</span>`;
+
+  document.getElementById('expl').classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+  const kanjiEl = document.getElementById('kanji-reveal');
+  if (kanjiEl) kanjiEl.style.display = 'block';
+
+  if (total % 10 === 0) {
+    streak++;
+    const today = new Date().toDateString();
+    localStorage.setItem('n4_streak', JSON.stringify({ count: streak, date: today }));
+    document.getElementById('streak-display').textContent = '🔥 連續 ' + streak + ' 天';
+  }
+}
+
+function next() {
+  if (mode === 'vocab') { vPtr++; if(vPtr >= vList.length){ vList=shuffle(vocabQuestions.map((_,i)=>i)); vPtr=0; } }
+  else { gPtr++; if(gPtr >= gList.length){ gList=shuffle(grammarQuestions.map((_,i)=>i)); gPtr=0; } }
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
